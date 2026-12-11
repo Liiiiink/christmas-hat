@@ -1,0 +1,404 @@
+/*
+ * 视觉规范来自 ./DESIGN.md（Apple）。几条硬性约束，改动时别破坏：
+ *
+ * 1. 只有一个强调色 Action Blue #0066cc。所有"可点击"信号都用它，不引入第二个品牌色。
+ *    圣诞红绿全部由帽子素材承担 —— 这正是这套语言要的"UI 后退，让照片说话"。
+ * 2. 全站只有一处阴影，且只打在照片上（rgba(0,0,0,.22) 3px 5px 30px）。
+ *    它画在 Konva 里（见 editor.ts），不在这个文件里 —— 因为画布比照片大一圈。
+ *    卡片、按钮、文字一律无阴影，层次靠底色切换（白 ↔ #f5f5f7）实现。
+ * 3. 正文 17px 不是 16px；标题字距收负（-0.28 ~ -0.374px），这是"Apple 紧"的来源。
+ * 4. 字重阶梯是 300 / 400 / 600 / 700，没有 500。
+ * 5. 按下态统一 transform: scale(0.95)。
+ * 6. 不用装饰性渐变。
+ */
+
+:root {
+  /* 色彩 */
+  --canvas: #ffffff;
+  --parchment: #f5f5f7;
+  --pearl: #fafafc;
+  --ink: #1d1d1f;
+  --ink-80: #333333;
+  --ink-48: #7a7a7a;
+  --hairline: #e0e0e0;
+  --divider-soft: rgba(0, 0, 0, 0.04);
+  --blue: #0066cc;
+  --blue-focus: #0071e3;
+
+  /* 间距：8px 基准 */
+  --sp-xxs: 4px;
+  --sp-xs: 8px;
+  --sp-sm: 12px;
+  --sp-md: 17px;
+  --sp-lg: 24px;
+  --sp-xl: 32px;
+  --sp-xxl: 48px;
+  --sp-section: 80px;
+
+  /* 圆角 */
+  --r-sm: 8px;
+  --r-md: 11px;
+  --r-lg: 18px;
+  --r-pill: 9999px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/*
+ * 必须在组件样式之前声明并加 !important：
+ * 浏览器默认的 [hidden]{display:none} 优先级低于类选择器，
+ * 下面 .editor 的 display:flex 会把它盖掉，导致 hidden 属性失效。
+ */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  color: var(--ink);
+  /* system-ui 在 macOS / Safari 上会解析到真正的 SF Pro */
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "SF Pro Text",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--sp-xxl) var(--sp-lg) var(--sp-section);
+  /*
+   * 内容在可用高度里居中，留白均匀分布在上下 —— Apple 式的"内容浮在版心"。
+   * 必须用 safe center：普通的 justify-content:center 在内容超出容器时，
+   * 顶部会被裁掉且滚不回去。safe 在放不下时自动退化成 flex-start。
+   */
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+
+/* ---------- 标题区 ---------- */
+.hero {
+  text-align: center;
+  margin-bottom: var(--sp-xl);
+}
+.hero-title {
+  margin: 0 0 var(--sp-sm);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -0.28px;
+}
+.hero-sub {
+  margin: 0 0 var(--sp-xs);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: 0.196px;
+  color: var(--ink-80);
+}
+.hero-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: -0.224px;
+  color: var(--ink-48);
+}
+
+/* ---------- 空状态 ---------- */
+.empty {
+  background: var(--parchment);
+  border-radius: var(--r-lg);
+  padding: var(--sp-section) var(--sp-lg);
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.empty.over {
+  background: #ececed;
+}
+.empty-title {
+  margin: 0 0 var(--sp-xs);
+  /* 34px 而不是 40px：不能和 56px 的主标题抢，层级要让出来 */
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+}
+.empty-sub {
+  margin: 0 0 var(--sp-xl);
+  font-size: 17px;
+  color: var(--ink-48);
+}
+
+/* ---------- 编辑区 ---------- */
+.editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-xl);
+}
+
+/*
+ * 高度必须由 CSS 固定，不能被内容撑开：
+ * editor.ts 里用 ResizeObserver 监听这个容器，高度跟着 canvas 走就会死循环。
+ */
+/* ---------- 画布 ---------- */
+.stage-group {
+  width: 100%;
+}
+
+.stage {
+  width: 100%;
+  height: min(46vh, 440px);
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--parchment);
+  border-radius: var(--r-lg);
+  /* 只留一点内边距：照片四周的呼吸空间现在由画布的"出血区"提供（见 editor.ts） */
+  padding: var(--sp-xs);
+  overflow: hidden;
+}
+/*
+ * 画布现在比照片大一圈（出血区），所以阴影不能画在 canvas 元素上 ——
+ * 那会描在出血区外沿而不是照片边缘。改成在 Konva 里画到照片节点上。
+ */
+.stage canvas {
+  display: block;
+}
+
+/* 照片尺寸说明，紧贴画布下方 */
+.meta {
+  margin: var(--sp-sm) 0 0;
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: -0.12px;
+  color: var(--ink-48);
+  text-align: center;
+}
+
+/* ---------- 帽子选择 ---------- */
+.picker {
+  width: 100%;
+  text-align: center;
+}
+.picker-label {
+  margin: 0 0 var(--sp-md);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  color: var(--ink-48);
+}
+.hat-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 16px;
+  /* 收窄一点，卡片不用那么大，也给底部提示条让出位置 */
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* 人脸贴纸那张卡：和帽子并列，但用虚线框区分"这个要先选张照片" */
+.hat-btn.is-face {
+  border-style: dashed;
+  border-color: #c9c9d0;
+}
+.hat-btn.is-face:hover:not(:disabled) {
+  border-style: solid;
+}
+
+/* 沿用 Apple 的配件网格卡：白底、1px 细线、18px 圆角、无阴影 */
+.hat-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-xs);
+  padding: var(--sp-sm);
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.12s;
+}
+.hat-btn:hover:not(:disabled) {
+  border-color: var(--blue);
+}
+.hat-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.hat-btn:focus-visible {
+  outline: 2px solid var(--blue-focus);
+  outline-offset: 2px;
+}
+.hat-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.hat-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+}
+/* SVG 自带 width/height=800，这里强制覆盖 */
+.hat-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hat-name {
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: -0.224px;
+  color: var(--ink-80);
+}
+
+/* ---------- 按钮 ---------- */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-sm);
+  flex-wrap: wrap;
+}
+
+/* 蓝色胶囊：全站唯一的主操作信号 */
+.btn-primary {
+  padding: 11px 22px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--r-pill);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.btn-primary:focus-visible {
+  outline: 2px solid var(--blue-focus);
+  outline-offset: 2px;
+}
+.btn-primary:disabled {
+  background: var(--parchment);
+  color: var(--ink-48);
+  cursor: default;
+}
+
+/* 珍珠胶囊：次级操作。边框是 3px 极淡色，读起来是"软环"而不是硬线 */
+.btn-pearl {
+  padding: 8px 14px;
+  background: var(--pearl);
+  color: var(--ink-80);
+  border: 3px solid var(--divider-soft);
+  border-radius: var(--r-md);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.29;
+  letter-spacing: -0.224px;
+  cursor: pointer;
+  transition: transform 0.12s, color 0.2s;
+}
+.btn-pearl:hover:not(:disabled) {
+  color: var(--ink);
+}
+.btn-pearl:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.btn-pearl:focus-visible {
+  outline: 2px solid var(--blue-focus);
+  outline-offset: 2px;
+}
+.btn-pearl:disabled {
+  color: var(--ink-48);
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- 辅助文字 ---------- */
+.tip {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: -0.224px;
+  color: var(--ink-48);
+  text-align: center;
+}
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  background: var(--parchment);
+  border: 1px solid var(--hairline);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--ink-80);
+}
+
+.footer {
+  background: var(--parchment);
+  padding: var(--sp-xxl) var(--sp-lg);
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.8;
+  letter-spacing: -0.12px;
+  color: var(--ink-48);
+}
+.footer .link {
+  color: var(--blue);
+  text-decoration: none;
+}
+.footer .link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 提示条 ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--sp-xl);
+  transform: translateX(-50%) translateY(12px);
+  padding: 12px 20px;
+  background: rgba(245, 245, 247, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--divider-soft);
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s, transform 0.22s;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- 响应式（仅桌面断点）---------- */
+@media (max-width: 1023px) {
+  .hero-title { font-size: 40px; }
+  .hero-sub { font-size: 24px; }
+  .hat-row { grid-template-columns: repeat(3, 1fr); }
+}

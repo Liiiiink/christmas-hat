@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>抠脸原型 · 圣诞帽</title>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <h1 class="hero-title">抠脸原型</h1>
+        <p class="hero-sub">把人脸从照片里抠出来</p>
+        <p class="hero-note">
+          模型在你的浏览器里运行，照片不会上传 ·
+          <a class="link" href="./index.html">← 回到圣诞帽</a>
+        </p>
+      </header>
+
+      <section class="empty" id="dropzone">
+        <p class="empty-title">把照片拖到这里</p>
+        <p class="empty-sub">或者直接按 ⌘V 粘贴 · 合照也可以，会逐张脸处理</p>
+        <button type="button" class="btn-primary" id="btn-pick">选择照片</button>
+        <input type="file" id="file-input" accept="image/*" hidden />
+      </section>
+
+      <section class="lab" id="lab" hidden>
+        <p class="status" id="status"></p>
+
+        <div class="panels">
+          <figure class="panel">
+            <div class="panel-body"><canvas id="cv-source"></canvas></div>
+            <figcaption>原图 · 蓝框是检测到的头部范围</figcaption>
+          </figure>
+          <figure class="panel">
+            <div class="panel-body"><canvas id="cv-mask"></canvas></div>
+            <figcaption>分割蒙版 · 白＝保留</figcaption>
+          </figure>
+          <figure class="panel">
+            <div class="panel-body checker"><canvas id="cv-result"></canvas></div>
+            <figcaption>抠图结果 · 透明底</figcaption>
+          </figure>
+        </div>
+
+        <div class="faces" id="faces" hidden>
+          <p class="picker-label">检测到多张脸，点一下切换</p>
+          <div class="face-row" id="face-row"></div>
+        </div>
+
+        <div class="tuning">
+          <p class="picker-label">调参（改完会自动重跑）</p>
+          <div class="sliders" id="sliders"></div>
+        </div>
+
+        <div class="controls">
+          <button type="button" class="btn-primary" id="btn-download">下载透明 PNG</button>
+          <button type="button" class="btn-pearl" id="btn-reset">换一张照片</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      实验性功能 · 首次使用需联网下载约 470KB 模型，之后走浏览器缓存
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module" src="/src/cutout.ts"></script>
+  </body>
+</html>

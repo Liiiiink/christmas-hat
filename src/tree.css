@@ -1,0 +1,156 @@
+/*
+ * 圣诞树页。通用 token 和按钮样式来自 style.css，这里只改成全屏深色场景。
+ * 深色是 DESIGN.md 里的 product-tile-dark（#272729 一族）—— 和主应用的浅色
+ * 是同一套语言的两个"音量"，不是另起炉灶。
+ */
+
+body.tree-page {
+  /* style.css 里 body 是 flex 纵向布局，这里要让 3D 场景铺满 */
+  display: block;
+  height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 15%, #1d2a24, #0e1013 70%);
+  color: #f5f5f7;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  cursor: grab;
+}
+.scene:active {
+  cursor: grabbing;
+}
+.scene canvas {
+  display: block;
+}
+
+/* ---------- 标题 ---------- */
+.tree-head {
+  position: fixed;
+  top: 28px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+}
+.tree-head h1 {
+  margin: 0 0 6px;
+  /* 树顶可能顶到标题，加一层暗投影保证可读 */
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.374px;
+}
+.tree-head p {
+  margin: 0;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  color: rgba(245, 245, 247, 0.55);
+}
+
+/* ---------- 右侧面板 ---------- */
+.tree-panel {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 212px;
+  padding: 16px;
+  background: rgba(20, 22, 26, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(245, 245, 247, 0.12);
+  border-radius: var(--r-lg);
+}
+.panel-label {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.12px;
+  color: rgba(245, 245, 247, 0.5);
+}
+
+.style-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.style-btn {
+  padding: 7px 4px;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: -0.224px;
+  color: rgba(245, 245, 247, 0.7);
+  background: rgba(245, 245, 247, 0.07);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.style-btn:hover {
+  background: rgba(245, 245, 247, 0.14);
+  color: #f5f5f7;
+}
+.style-btn.active {
+  /* 深色面上用 Sky Link Blue，Action Blue 在深色上会沉下去（DESIGN.md 的规定） */
+  border-color: #2997ff;
+  color: #2997ff;
+  background: rgba(41, 151, 255, 0.12);
+}
+
+.panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tree-panel .btn-pearl {
+  background: rgba(245, 245, 247, 0.08);
+  border-color: transparent;
+  color: rgba(245, 245, 247, 0.75);
+}
+.tree-panel .btn-pearl:hover:not(:disabled) {
+  background: rgba(245, 245, 247, 0.16);
+  color: #f5f5f7;
+}
+
+.panel-status {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  letter-spacing: -0.12px;
+  color: #2997ff;
+  min-height: 17px;
+}
+.panel-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: -0.12px;
+  color: rgba(245, 245, 247, 0.4);
+}
+
+/* ---------- 底部 ---------- */
+.tree-foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  letter-spacing: -0.12px;
+  color: rgba(245, 245, 247, 0.4);
+}
+.tree-foot .link {
+  color: #2997ff;
+  text-decoration: none;
+}
+.tree-foot .link:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,131 @@
+/* 抠脸原型页专用样式。通用 token 与组件在 style.css 里，这里只加实验台的部分。 */
+
+.link {
+  color: var(--blue);
+  text-decoration: none;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+.lab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xl);
+}
+
+.status {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: -0.224px;
+  color: var(--ink-48);
+  min-height: 20px;
+}
+
+/* ---------- 三联对照 ---------- */
+.panels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-lg);
+}
+.panel {
+  margin: 0;
+}
+.panel-body {
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-sm);
+  background: var(--parchment);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.panel-body canvas {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+.panel figcaption {
+  margin-top: var(--sp-xs);
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: -0.12px;
+  color: var(--ink-48);
+}
+
+/* 透明底要能看出来，否则分不清"抠干净了"和"背景是白的" */
+.checker {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #e9e9ee 25%, transparent 25%),
+    linear-gradient(-45deg, #e9e9ee 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e9e9ee 75%),
+    linear-gradient(-45deg, transparent 75%, #e9e9ee 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* ---------- 多张脸切换 ---------- */
+.face-row {
+  display: flex;
+  gap: var(--sp-sm);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.face-btn {
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.face-btn:hover {
+  border-color: var(--blue);
+}
+.face-btn:active {
+  transform: scale(0.95);
+}
+.face-btn.active {
+  border: 2px solid var(--blue-focus);
+}
+.face-btn canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* ---------- 调参 ---------- */
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-sm) var(--sp-xl);
+  max-width: 720px;
+  margin: 0 auto;
+}
+.slider {
+  display: grid;
+  grid-template-columns: 96px 1fr 52px;
+  align-items: center;
+  gap: var(--sp-sm);
+  font-size: 13px;
+  letter-spacing: -0.224px;
+}
+.slider-name {
+  color: var(--ink-80);
+}
+.slider-val {
+  text-align: right;
+  color: var(--ink-48);
+  font-variant-numeric: tabular-nums;
+}
+.slider input[type='range'] {
+  width: 100%;
+  accent-color: var(--blue);
+}

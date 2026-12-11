@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="上传照片，给人物戴上圣诞帽，一键下载。照片全程在浏览器本地处理，不会上传到任何服务器。" />
+    <title>圣诞帽</title>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <h1 class="hero-title">圣诞帽</h1>
+        <p class="hero-sub">给照片戴顶帽子</p>
+        <p class="hero-note">照片不会上传到任何服务器，全程在你的浏览器里处理</p>
+      </header>
+
+      <!-- 空状态 -->
+      <section class="empty" id="dropzone">
+        <p class="empty-title">把照片拖到这里</p>
+        <p class="empty-sub">或者直接按 ⌘V 粘贴</p>
+        <button type="button" class="btn-primary" id="btn-pick">选择照片</button>
+        <input type="file" id="file-input" accept="image/*" hidden />
+      </section>
+
+      <!-- 编辑区 -->
+      <section class="editor" id="workspace" hidden>
+        <div class="stage-group">
+          <div class="stage" id="stage-container"></div>
+          <p class="meta" id="meta"></p>
+        </div>
+
+        <div class="picker">
+          <p class="picker-label">选一顶帽子</p>
+          <div class="hat-row" id="hat-grid"></div>
+          <input type="file" id="face-input" accept="image/*" hidden />
+        </div>
+
+        <div class="controls">
+          <button type="button" class="btn-primary" id="btn-download">下载图片</button>
+          <button type="button" class="btn-pearl" id="btn-delete" disabled>删除选中</button>
+          <button type="button" class="btn-pearl" id="btn-clear">清空帽子</button>
+          <button type="button" class="btn-pearl" id="btn-reset">换一张</button>
+        </div>
+
+        <p class="tip">
+          拖动移动 · 拖四角缩放 · 顶部手柄旋转 · <kbd>Delete</kbd> 删除选中
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      照片与处理过程都不离开你的浏览器 · 最长边超过 4096px 的图会等比缩小<br />
+      <a class="link" href="./tree.html">🎄 圣诞树 →</a>
+      &nbsp;·&nbsp;
+      <a class="link" href="./cutout.html">实验：抠脸原型 →</a>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

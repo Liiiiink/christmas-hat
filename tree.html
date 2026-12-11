@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="一棵挂满圣诞帽的 3D 树。上传头像，48 个挂件都变成你。" />
+    <title>圣诞树 · 圣诞帽</title>
+  </head>
+  <body class="tree-page">
+    <div class="scene" id="scene"></div>
+
+    <header class="tree-head">
+      <h1>圣诞树</h1>
+      <p>拖动转视角 · 滚轮缩放 · 点挂件捏一下</p>
+    </header>
+
+    <aside class="tree-panel">
+      <p class="panel-label">造型</p>
+      <div class="style-row" id="body-row"></div>
+
+      <p class="panel-label">帽子</p>
+      <div class="style-row" id="style-row"></div>
+
+      <div class="panel-actions">
+        <button type="button" class="btn-primary" id="btn-face">上传头像</button>
+        <button type="button" class="btn-pearl" id="btn-wave">来个人浪</button>
+        <button type="button" class="btn-pearl" id="btn-clear-face" hidden>取消换脸</button>
+      </div>
+
+      <p class="panel-status" id="status"></p>
+      <p class="panel-note">照片只在本机处理，不会上传</p>
+      <input type="file" id="face-input" accept="image/*" hidden />
+    </aside>
+
+    <footer class="tree-foot">
+      <a class="link" href="./index.html">← 回到圣诞帽</a>
+      <span class="credit">
+        灵感来自
+        <a class="link" href="https://github.com/xjsbx8/mochi-tree" target="_blank" rel="noreferrer">xjsbx8/mochi-tree</a>
+        · 本页为独立实现，未使用其代码与美术资源
+      </span>
+    </footer>
+
+    <script type="module" src="/src/tree.ts"></script>
+  </body>
+</html>
